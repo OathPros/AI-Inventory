@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Inventory</title>
+  <style>
+    :root {
+      --york-red: #E31837;
+      --ink: #121212;
+      --muted: #5f646d;
+      --line: #e6e7eb;
+      --paper: #ffffff;
+      --soft: #f6f7f9;
+      --soft-red: #fff2f4;
+      --deep: #25262a;
+      --amber: #8a5b00;
+      --green: #116149;
+      --blue: #1d4f91;
+      --purple: #5d3c91;
+      --radius: 22px;
+      --shadow: 0 18px 50px rgba(10, 10, 10, .10);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(227, 24, 55, .10), transparent 34rem),
+        linear-gradient(180deg, #ffffff 0%, #f7f7f8 58%, #ffffff 100%);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+
+    header { padding: 24px 0 14px; }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      display: block;
+      object-fit: contain;
+      box-shadow: 0 12px 30px rgba(10, 10, 10, .12);
+    }
+
+    .logo-mark {
+      background: white;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .nav-pills a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.78);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: .9rem;
+      font-weight: 750;
+      color: #25262a;
+      cursor: pointer;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 8px);
+      background: rgba(255,255,255,.82);
+      box-shadow: var(--shadow);
+      padding: clamp(22px, 3vw, 34px);
+      max-width: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -8rem -11rem auto;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 999px;
+      background: rgba(227, 24, 55, .08);
+    }
+
+    .hero-card h1 {
+      max-width: 760px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--york-red);
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .78rem;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      line-height: 1;
+      letter-spacing: -.065em;
+      margin: 0 0 16px;
+      max-width: 800px;
+    }
+
+    .lead {
+      color: #3c4048;
+      font-size: clamp(1rem, 1.35vw, 1.12rem);
+      line-height: 1.48;
+      max-width: 760px;
+      margin: 0;
+    }
+
+    .button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-weight: 850;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      font: inherit;
+    }
+
+    .button:hover { transform: translateY(-1px); }
+
+    .button.secondary { background: #1e1f24; color: white; }
+    .button.ghost { background: white; color: var(--ink); border: 1px solid var(--line); }
+    .button.disabled { background: #f2f3f5; color: #79808b; cursor: not-allowed; box-shadow: none; }
+    .button.disabled:hover { transform: none; }
+
+    main { padding-bottom: 60px; }
+    section { margin-top: 22px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    .toolbar select {
+      flex: 0 1 360px;
+      min-width: 260px;
+    }
+    .pipeline-filter {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.035);
+    }
+
+    .pipeline-label {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .stage-reset,
+    .stage-node {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #25262a;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+      white-space: nowrap;
+    }
+
+    .stage-reset:hover,
+    .stage-node:hover {
+      transform: translateY(-1px);
+      border-color: rgba(227, 24, 55, .35);
+      box-shadow: 0 10px 22px rgba(0,0,0,.07);
+    }
+
+    .stage-reset.active,
+    .stage-node.active {
+      background: var(--york-red);
+      color: white;
+      border-color: var(--york-red);
+      box-shadow: 0 12px 24px rgba(227,24,55,.20);
+    }
+
+    .stage-flow {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: thin;
+    }
+
+    .stage-node {
+      position: relative;
+      border-radius: 16px;
+      min-width: 116px;
+    }
+
+    .stage-node:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -19px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9aa0aa;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .stage-node.active:not(:last-child)::after {
+      color: var(--york-red);
+    }
+
+
+    .search {
+      flex: 1 1 280px;
+      min-width: 220px;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 999px;
+      padding: 0 18px;
+      min-height: 56px;
+      height: 56px;
+      line-height: 56px;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    select {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 999px;
+      padding: 0 46px 0 18px;
+      min-height: 56px;
+      height: 56px;
+      line-height: 56px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2c2d31;
+      outline: none;
+      vertical-align: middle;
+      appearance: auto;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      min-height: 318px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.04);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 40px rgba(0,0,0,.09);
+      border-color: rgba(227, 24, 55, .35);
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      margin: 0 0 8px;
+      letter-spacing: -.025em;
+    }
+
+    .card p { margin: 0; color: #484d56; line-height: 1.45; }
+
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: .78rem;
+      font-weight: 850;
+      background: #f2f3f5;
+      color: #3c4048;
+      border: 1px solid #e9ebef;
+    }
+
+    .badge.stage-concept { background: #f4f0ff; color: var(--purple); }
+    .badge.stage-prototype { background: #fff5e6; color: var(--amber); }
+    .badge.stage-pilot { background: #eef5ff; color: var(--blue); }
+    .badge.stage-production { background: #edf8ed; color: #285b28; }
+    .badge.stage-paused { background: #f2f3f5; color: #5b6069; }
+    .badge.stage-retired { background: #f7eeee; color: #7d2f2f; }
+
+    .meta-list { display: grid; gap: 8px; margin-top: auto; }
+    .meta-row { display: flex; gap: 8px; color: var(--muted); font-size: .88rem; }
+    .meta-row strong { min-width: 72px; color: #25262a; }
+    .card .button { width: 100%; margin-top: 2px; }
+
+    .empty {
+      display: none;
+      border: 1px dashed #cfd3da;
+      border-radius: var(--radius);
+      padding: 34px;
+      text-align: center;
+      color: var(--muted);
+      background: white;
+    }
+
+    .empty.active { display: block; }
+    .catalogue-view.hidden { display: none; }
+    .detail-view { display: none; }
+    .detail-view.active { display: block; }
+
+    .detail-hero {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 8px);
+      padding: clamp(24px, 4vw, 46px);
+      box-shadow: var(--shadow);
+      margin-top: 24px;
+    }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    .detail-hero h1 {
+      font-size: clamp(2.1rem, 4vw, 4.1rem);
+      margin-bottom: 14px;
+      max-width: 850px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .detail-field {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      padding: 20px;
+    }
+
+    .detail-field.wide { grid-column: 1 / -1; }
+
+    .detail-field h3,
+    .resources-section h2 {
+      margin: 0 0 8px;
+      font-size: .92rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .07em;
+    }
+
+    .detail-field p { margin: 0; line-height: 1.55; color: #30343b; font-size: 1rem; }
+    .audiences { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .resources-section {
+      margin-top: 24px;
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+    }
+
+    .resources-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .resources-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 720px;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .resource-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .resource-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      letter-spacing: -.015em;
+    }
+
+    .resource-card p {
+      margin: 0;
+      color: #4f5661;
+      line-height: 1.45;
+    }
+
+    .resource-card .button {
+      align-self: flex-start;
+      margin-top: auto;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 50px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    @media (max-width: 940px) {
+      .detail-grid, .resource-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .topbar, .detail-top, .resources-head { align-items: stretch; flex-direction: column; }
+      .nav-pills { justify-content: start; }
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: auto; }
+      .toolbar select {
+        width: 100%;
+        min-width: 0;
+      }
+      .pipeline-filter {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+      .stage-reset {
+        width: max-content;
+      }
+      .stage-flow {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="shell main-content">
+    <div id="catalogueView" class="catalogue-view">
+      <section class="hero">
+        <div class="hero-card">
+          <h1>AI Inventory</h1>
+          <p class="lead">Check out what our community is thinking about, working on, and putting into production.</p>
+        </div>
+      </section>
+
+      <section id="catalogue">
+        <div class="toolbar" aria-label="Search and category filters">
+          <input id="searchInput" class="search" type="search" placeholder="Search by name, problem, owner, audience..." />
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+
+        <div class="pipeline-filter" aria-label="Filter by pipeline stage">
+          <div class="pipeline-label">Pipeline stage</div>
+          <button class="stage-reset active" type="button" data-stage-filter="">All</button>
+          <div class="stage-flow" role="list">
+            <button class="stage-node" type="button" data-stage-filter="Concept" role="listitem">
+              <span>Concept</span>
+            </button>
+            <button class="stage-node" type="button" data-stage-filter="Prototype" role="listitem">
+              <span>Prototype</span>
+            </button>
+            <button class="stage-node" type="button" data-stage-filter="Pilot" role="listitem">
+              <span>Pilot</span>
+            </button>
+            <button class="stage-node" type="button" data-stage-filter="Production" role="listitem">
+              <span>Production</span>
+            </button>
+            <button class="stage-node" type="button" data-stage-filter="Paused" role="listitem">
+              <span>Paused</span>
+            </button>
+            <button class="stage-node" type="button" data-stage-filter="Retired" role="listitem">
+              <span>Retired</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="cards" class="cards"></div>
+        <div id="emptyState" class="empty">No matching tools. Clear the filters and try again.</div>
+      </section>
+    </div>
+
+    <section id="detailView" class="detail-view" aria-live="polite"></section>
+  </main>
+
+  <footer class="shell">
+    AI Inventory mockup. Sample entries marked as fake are intentionally invented for demonstration.
+  </footer>
+
+  <script>
+    const tools = [
+      {
+            "name": "RASCAL",
+            "slug": "rascal",
+            "short": "An AI-assisted service catalogue intake prototype that helps users describe what they need in plain language and find the most likely IT service or request path.",
+            "category": "Service intake and routing",
+            "stage": "Prototype",
+            "owner": "Luke Gagliardi",
+            "contact": "Not provided",
+            "problem": "Users often do not know which IT service, request type, or form matches their need. This creates abandoned requests, misrouted tickets, unnecessary triage, and a frustrating service catalogue experience.",
+            "audience": [
+                  "Students",
+                  "Faculty",
+                  "Staff",
+                  "Service teams"
+            ],
+            "how": "A user enters a plain-language request such as “I need a cellphone” or “my account is not working.” RASCAL compares the request against structured service catalogue data, ranks likely service actions, and can generate a dynamic form based on the required information for the selected action. AI may help interpret the request, but the valid service paths, fields, and payload are controlled by structured catalogue data.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "RASCAL walkthrough video",
+                        "description": "Sample demo video link showing where a recorded walkthrough, pitch demo, or prototype tour could live.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "PDF attachment",
+                        "title": "RASCAL Architecture Brief.pdf",
+                        "description": "A deliberately ridiculous fake PDF showing how architecture documents, pilot notes, or design briefs could be attached to a catalogue entry.",
+                        "url": "data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOSAwIFIgL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXSAvUGFyZW50IDggMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0NvbnRlbnRzIDEwIDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgOCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNiAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDggMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9BdXRob3IgKFwoYW5vbnltb3VzXCkpIC9DcmVhdGlvbkRhdGUgKEQ6MjAyNjA1MTUxNjQwNDcrMDAnMDAnKSAvQ3JlYXRvciAoXCh1bnNwZWNpZmllZFwpKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAyNjA1MTUxNjQwNDcrMDAnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAoXCh1bnNwZWNpZmllZFwpKSAvVGl0bGUgKFwoYW5vbnltb3VzXCkpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKOCAwIG9iago8PAovQ291bnQgMiAvS2lkcyBbIDQgMCBSIDUgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIwODcKPj4Kc3RyZWFtCkdhdTBEOWxvJkkmQUBzQm0uZEFnLGFSQUQ4MDQmJzheaFo/TmloL2FKTEg9QDlHL21JPiNCY3QrJGJbRydARFtOQU5bQ0RJLXMyYl46LGRAKEktLkM5YWRdSUY4R1BdLE5kQyQ3NGBCWlJidUtcbztkQUVmUFk6XDc7J1BkYS5IZkUicm9SQl9gNE1INUJWLidoLG8uLFtPU01sN3BdUl1wTDpJTyZpYmAnXz4wNmBHSS4wKlpRI0B0Rj1lR28yUVtiZT4iYy1zTCQjIkByZWAkbVpYTTxRci1WcikxbGAmaHEybEh0I3MhSW9ZcVJATG49aCU5NlskOltbcl45VTI3YUokW1xAWGRaT01bLXBIaCplPDZ1VEBuNkJQLFROUFJEXSZAM2YyXygkVWhTXUgkVTJYYnJuUEMyZSplaHVSUDAjUDpnYVYyPFNwSVYjTTlvWl8wJE9hVF9vNmxRRGRvLmhDXDglKDNEIz1qWC04Mz1qYGNwI0JrRVpsUys6N1BLaGYtXmlTKjxSJ1RVdUJeOk5RckBOVlhXRk5HUj5tJmlAUmdHNzRZNEZeOkQ+NnIiSmQkaEJhYC9GRkQvM2MxXyJjUG1jS1M8X0ZeZnFTcFNmXEZhYmU/KDNOQEpKXW82YTFdclpLMz8/YWhBakNmYWkhPExYTDsnMm9gVGFUIjMhPmZpZmomT2EwUydaNFIsITssSVJXO0BbVDtSWFBUL1tQLDsuVCVnMFI/QDhMV1M0LkxVUEshXFQkdDgmR1dDLicxJjlcRkBjOkEySydQIiY9Wy9GbWlUU2M1N0gzYz5rYUlnMzo6ND1EJ05YZCU6Yj0wIkdwQjk5QzY9RkstPTUwL0NoVE5tSz1IQDdPUV0jRWJVT1YyLiRoNm1TY0woSSYvK1JsUXFYbyEuV1xLPFxlRF9XLSY7NmVeMi9sVm9OKDU5PCVScyhoYlI8S0NqRk5lJzoxIyJYZEdlMlxwRlwpJTtGOjQ8QykwWDNgRmVZbC8pLUdJQldPRGNUUmApKyRbLnNSX2pqWUpHbGJxSk9USGIyIyJcTHBcK1JaOS9rOTJVY0lJI1EiSXNrSiJkI2U6TUUwVUFMRmpZKXRMbiEyWEpoN0VUSVU7IyMsM1cmJCU3Zi5hK3A5TmdOMkNYW15gc2tDa0NBSz5XUScoaFM1OUxibjFeMk5JLytENVpVVzFTaDw3QTVkMl0rJTJkMFxbXihmVEZFUUA2Q1dAPWVsb0s3KVA4Py40MkZYPF85RjgtJzZ1JGhUaT9RbWAkOHJyaTtgSSZOQWUoRlA6VFg0KUp1b2wsSTxQR19CQlRgXVUqSCtWUDhaMjxSLC85YWEnO15RaiVvRlJVOyxcRCxoTjokPWJwPE9pdEYsckYrVllNMWBlTnFlN1gmLzRgZDRVTWQ9SEJGbGVUL1FZSWhESiU8YFRGRUVNT20uTSZOaGZqL0hCdWpFOSpzVmRLbjBJTzwrRDEoOFk4M3JbPigqcFBVWUhHcU5jYFpBa2o9dFlBRGB0UlAtOVNmUT4vVGJSaVk8PHBQMGxPXiIuJ0hARGNcRGJZVTlDQlctQFJnJztQWjEqSWlfTGR0bjNjUTAhbkE8aFVxJCxQcjE4TGpkZSRXMkFwSl9LPTRmPCVzOG9bImtsWEVML2hUZnFCUV5RXik5QmouU1kyL14nIkI7ND5AcnJVaTteOzpGTFAkcDNFcSpFSEspU0txQTVHVHEsMyk/MDRdQUEnMFg7TFwuS19BYkIoKGo3TlI2VT5WWEFLJyIpZVNMQmYsQWkkJ1YtWjkwIlRoTmBAZDxlWDxPTkE4MFxtOlhOSWpmJD9Wc0hkPGpoaWN0TyhfYjRDMkVUPDpkN0piQUAyLUxsPWNRRiUxYjVjYiRYKF1LQyJEb2Q9IVxvdCI8ZEZZLmFvTEtkNEleMkFZSidWKz5GUExrO1dRImFpMlVXJjlybERMaGZHSEZlKmRYWVVEYy1LLSE6Wy1iLU5jK18uQCNlOzRDLidZUTFiYTQjUS1YIjBzZi9cWCc6dW5fWU8mI1tOIiE6Zik/SkJaUzRuZHRjbEEua2knVEcvO1c0V2QoayEySWhzPjZMOiJWRjJhS208TFolaj5aZVljPitgWHRLcENfLGFvV0JxOTlaaV5Db2hnMkpCRXRsVzJpVnEhQEBXTzVjZCtAWW8tSk1pJSRUTkYwb1xDVi5dRSpLJT8pTVZRRkklNkw0azVCUkQ2LDlgI2MkXDozIjEtLz9tbyg7dHVXWy81O3EtcF5TPlk/P0tGYD5cQl5JYW4rZFxaOD8pQ3Ribz1bZT9VP1dtW050ZGBKTj0kZVUvSiVjPHQoL188WSJBM1FPK2g0XkZwKzhVKkJZLzlQKmIyWU8oMy5QYDgldVZZLiRoXkNSa2xUOlhhKl9BMVEzQUlPO1tQW2JxalNIWy1DNVYsS3QyJGgwUHRsPmowUlszcTwlZEgqJmFkRi04cHA0QDdiS1I/ZiYhTUxuQmM+XE8mPWRvOTFgIWhhZzdbPVAnNTpfcF5cKWpjT09QPW46OVtlWkVXKzNObz1aQnMxWTBoLzlvayxuU3E2OTVhYHU3UltcXj4hTjs9TlRZaW5UKHI7VXIpRElrPDJ0Wm9qaGc1THJMISo5LV8/YjdodD50UUQ2KWg7WlB0Yj8zM0U4a0RwRVZLR2FILmY+SEpmVDwwdU5lZVRUOS1qZUpvQmhHUlE5R2FcJC5nXW0iPFxyQTMhRCxMRDZIPDE4NTs8ZmVUVHJcMW8sNWNfbX4+ZW5kc3RyZWFtCmVuZG9iagoxMCAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAxMzUyCj4+CnN0cmVhbQpHYXVIS2dOKSUsJjpOLzNtLFo6NWE9K2tkcVRwK1hNKTRTLFNLcTg1JVszIXFRbSo2K1BpQklIIUBVZyovcDlAcEEyRnBsYEZUakBCP3UxIjRGRls5YydDYjlCKFlDSC1nb0giOi08JjFjMk9HXVpjU08/aHAuMGkoX10sQTYmWk5xQCZgWSpMbCRDJGo/K2FOby1kQEQxNWNIXmorQEdNW0RfMmtbV1MoO0czYidKZD05OyRkJmYoIm1NXkNVYihZdSQ/WUsvJEIhOD8mTzgvKHRFdW0nLmldbXFPM0FEKlFjVVZMRCMxZGRSXE9mQ1piI3FFKUpLVV8kcmQpRkwqJHVebidxIjI0QkcyNlhEP10vQ1k0LnQ5cls4Nm5jYyw7b18lS10tWlIiNmtpWyVvcSFmRFgoJi8oVSg0JkNVYlFXalBncTZzMyomVWBoQmUiMjZwIzdRZl8zVFQuNUohVzVFKFZjU2ItY1M9L2VJQGRkWDNBX2I8am5qLWNUZ3RHQU8jcGZUXyFzXHMsYUBhb1YsOTprSSVENnI5NlRHLDVlRTElYCU+NnI3dU9TImMwNU1fPSgiKWBFQ2VJVjtxPyFGW05RNzNPTD1VXU5sNU8+Lm81M0xVXmBQZGcnLkBfMEI1Yj48XmdrJFpCNzZvcUhfZGwpK1VKKSomPSk9M1dtPlByLlYjIVQ9R1gzT08tbVBHYSM9Z19nZC5YMGpSJGFwUCtENjFsVj5UMkJgbzBTOHJjTU4/W3JiM0BDUCNuJXMybG1mZWtYNkFiSkZSLSRiQC5fMTxIMkMxRmk9aTdoKTBUJiZIWV9XUVxTLV9TVT5KbTNnNjxzSypoZyI4XiY8S05GcCJtKyUvPU9UW2Q/NzpEXT4qJ2AuXic1ay5pJkwjaUtISWxwb2dhSFNjRUMxIipIUEBQaS86QE40KTBlNUZiTlwoPmBOY2ooNm48VGIzcFJBTXEuLzckXj0yaGInMi9EWiRQRlNRYD1nLG9ZRmxJLD80R1FnP11vISdzY0E0NmVCQ0hLSXJsYD08anFZV2Q0TEUmI1pjTERebTVgQTMoPUpRM3U7XWUjPmVpPnM2cmlYaS5VN2FVSDxBaTlALltSNCRKYE5TZikjXjQ2Oz91Zk5jRXN0LjdUUEQ7SWpjIiJDYjI5KVlMZ3FIWkhhMCRDV2o5NFNjXkRNP08icVI2NFlmXi9iR3A2OXFoJyhNSmFtLyMmSUcvQyw9WmE7O05UTk46LHVEK2wwUSxZKzpgV282dHIyPlVPT3BMOUdcJkZGZ2JxSCJkOGJiK0FgdFZrXGYmPllkbyFYaXVba1ROWClcTGMyPSJWRFlYX0pILitAVVZjZ0doJi8/JiJzQlFXOydwKFliNTBzbSRrZ29cQmpLam4ycSVmR05ORFImX0g4XVM0aWtjQFoqXW1iUSJqJXBxPkY9MzhccFMsK0cpO1k1RUE3PzJdaUNtVU03PUgtWy8rdV8yZHFbQSE0WmNtXj5ZRz8jaUJOb25JO2ZuYylJK1NoJ3FPUCYrXyZHVU84UWA9M0dFJDNkXCI1bFJJZVUkaHRHQFMhXj4sS2pvRCckJCxNWG1xUT4yMUMmQENPbiY+Ql5FbzBEJF9DOkFCZUI5WCF1a0lYbElkImFGcCQxZiU1KSE7NmpbJzhaYUhLQW8sVnUhKjlHcGRFMVltSCkmJCUkKFhzKEwoNiZIMG48VzNaQF9paFtGLDcuXWVcXFFBcnQnMTssKFArOi5aQ2RmO3FWaWRAMiclbipnLVVRWUNOKmcsL1VJJj5sJWN+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDExCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNTE0IDAwMDAwIG4gCjAwMDAwMDA3MDggMDAwMDAgbiAKMDAwMDAwMDc3NiAwMDAwMCBuIAowMDAwMDAxMDU2IDAwMDAwIG4gCjAwMDAwMDExMjEgMDAwMDAgbiAKMDAwMDAwMzI5OSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw5OWY3YzJlNTIwMmJkZWJjZjY0ZDQ2ZjQzZTMyZmYxND48OTlmN2MyZTUyMDJiZGViY2Y2NGQ0NmY0M2UzMmZmMTQ+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDcgMCBSCi9Sb290IDYgMCBSCi9TaXplIDExCj4+CnN0YXJ0eHJlZgo0NzQzCiUlRU9GCg==",
+                        "action": "Open PDF",
+                        "external": false,
+                        "download": "rascal-fake-architecture-brief.pdf"
+                  }
+            ]
+      },
+      {
+            "name": "Team2Docs",
+            "slug": "team2docs",
+            "short": "A workflow that turns a Microsoft Teams meeting recording and transcript into a draft process document with timestamped steps and selected screenshots.",
+            "category": "Documentation and knowledge creation",
+            "stage": "Prototype",
+            "owner": "Gautam Sharma",
+            "contact": "Not provided",
+            "problem": "Process documentation often depends on someone manually watching recordings, identifying each action, taking screenshots, and assembling a guide. This is slow, inconsistent, and easy to defer.",
+            "audience": [
+                  "Staff",
+                  "Service teams",
+                  "Knowledge authors"
+            ],
+            "how": "The workflow uses a Teams recording and VTT transcript as inputs. The transcript is analyzed to identify procedural steps and timestamps. ffmpeg extracts candidate frames around each timestamp, a local HTML review page lets a human choose the best screenshot for each step, and python-docx assembles the final Word process guide. AI identifies the steps; humans curate the screenshots before the final document is created.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "Team2Docs walkthrough video",
+                        "description": "Sample demo video link showing where a recorded walkthrough or workflow demo could live.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Architecture PDF",
+                        "title": "Pipeline Architecture document",
+                        "description": "Placeholder for the Teams recording to process document pipeline architecture PDF.",
+                        "url": "",
+                        "action": "Not attached in mockup",
+                        "external": false
+                  }
+            ]
+      },
+      {
+            "name": "AskAri Orientation Bot",
+            "slug": "askari-orientation-bot",
+            "short": "A fake student-facing orientation assistant that answers common onboarding questions and points students to the right support channels.",
+            "category": "Student support",
+            "stage": "Concept",
+            "owner": "Ari Bennett",
+            "contact": "askari-demo@example.yorku.ca",
+            "problem": "New students receive information across many channels and often do not know where to ask basic questions about accounts, systems, orientation, or campus services.",
+            "audience": [
+                  "Students",
+                  "Peer mentors"
+            ],
+            "how": "Students ask questions in plain language. The bot searches a curated orientation knowledge set, summarizes relevant answers, and recommends the next best channel when the question needs human support. Human review would be required before publishing any official guidance.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "AskAri Orientation Bot walkthrough video",
+                        "description": "Sample demo video link showing how a walkthrough or recorded demo would appear in the catalogue.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Supporting file",
+                        "title": "Architecture or notes PDF",
+                        "description": "Placeholder for a PDF, architecture diagram, pilot brief, testing notes, or service owner validation record.",
+                        "url": "",
+                        "action": "Not attached",
+                        "external": false
+                  }
+            ]
+      },
+      {
+            "name": "FormFox",
+            "slug": "formfox",
+            "short": "A fake form improvement assistant that reviews service request forms and suggests clearer field labels, helper text, and conditional logic.",
+            "category": "Service design",
+            "stage": "Concept",
+            "owner": "Morgan Fox",
+            "contact": "formfox-demo@example.yorku.ca",
+            "problem": "Many forms are built from an internal process perspective rather than a user perspective, which leads to unclear fields, bad submissions, and follow-up emails.",
+            "audience": [
+                  "Staff",
+                  "Service teams",
+                  "Form owners"
+            ],
+            "how": "A form owner uploads or pastes the current form questions. The assistant identifies confusing fields, duplicate questions, missing helper text, and opportunities for conditional branching. It produces a plain-language improvement summary and a revised draft form structure for human review.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "FormFox walkthrough video",
+                        "description": "Sample demo video link showing how a walkthrough or recorded demo would appear in the catalogue.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Supporting file",
+                        "title": "Architecture or notes PDF",
+                        "description": "Placeholder for a PDF, architecture diagram, pilot brief, testing notes, or service owner validation record.",
+                        "url": "",
+                        "action": "Not attached",
+                        "external": false
+                  }
+            ]
+      },
+      {
+            "name": "PolicyParrot",
+            "slug": "policyparrot",
+            "short": "A fake internal policy explainer that converts long policy documents into plain-language guidance for frontline teams.",
+            "category": "Policy and guidance",
+            "stage": "Pilot",
+            "owner": "Priya Nair",
+            "contact": "policyparrot-demo@example.yorku.ca",
+            "problem": "Frontline teams need to apply policies correctly, but policy documents are often long, formal, and hard to translate into day-to-day service decisions.",
+            "audience": [
+                  "Staff",
+                  "Service teams",
+                  "Managers"
+            ],
+            "how": "A user selects a policy document and asks a scenario-based question. The tool summarizes relevant sections, identifies constraints, and suggests a cautious plain-language interpretation. It does not make policy decisions; it flags when escalation or official interpretation is required.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "PolicyParrot walkthrough video",
+                        "description": "Sample demo video link showing how a walkthrough or recorded demo would appear in the catalogue.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Supporting file",
+                        "title": "Architecture or notes PDF",
+                        "description": "Placeholder for a PDF, architecture diagram, pilot brief, testing notes, or service owner validation record.",
+                        "url": "",
+                        "action": "Not attached",
+                        "external": false
+                  }
+            ]
+      },
+      {
+            "name": "TicketTriage Goblin",
+            "slug": "tickettriage-goblin",
+            "short": "A fake triage assistant that clusters incoming tickets by issue pattern, urgency, and likely ownership.",
+            "category": "Operational support",
+            "stage": "Prototype",
+            "owner": "Theo Goblin",
+            "contact": "goblin-demo@example.yorku.ca",
+            "problem": "High ticket volumes make it difficult to quickly identify duplicates, emerging incidents, or requests that should be grouped under the same service owner.",
+            "audience": [
+                  "Service desk",
+                  "Service teams",
+                  "Managers"
+            ],
+            "how": "The assistant reviews ticket titles, descriptions, categories, and metadata. It groups similar tickets, suggests possible ownership, and flags unusual spikes. Humans remain responsible for final triage, escalation, and customer communication.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "TicketTriage Goblin walkthrough video",
+                        "description": "Sample demo video link showing how a walkthrough or recorded demo would appear in the catalogue.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Supporting file",
+                        "title": "Architecture or notes PDF",
+                        "description": "Placeholder for a PDF, architecture diagram, pilot brief, testing notes, or service owner validation record.",
+                        "url": "",
+                        "action": "Not attached",
+                        "external": false
+                  }
+            ]
+      },
+      {
+            "name": "MeetingMule",
+            "slug": "meetingmule",
+            "short": "A fake meeting follow-up assistant that turns messy meeting notes into decisions, actions, owners, and risks.",
+            "category": "Productivity and workflow",
+            "stage": "Production",
+            "owner": "Maya Chen",
+            "contact": "meetingmule-demo@example.yorku.ca",
+            "problem": "Meeting outcomes are often buried in transcripts, chat threads, or informal notes, making it hard to track decisions and follow-through.",
+            "audience": [
+                  "Staff",
+                  "Managers",
+                  "Project teams"
+            ],
+            "how": "A user provides meeting notes, a transcript, or a summary. The assistant extracts decisions, action items, owners, dates, unresolved questions, and risks. The final output is reviewed by the meeting owner before being shared with attendees.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "MeetingMule walkthrough video",
+                        "description": "Sample demo video link showing how a walkthrough or recorded demo would appear in the catalogue.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Supporting file",
+                        "title": "Architecture or notes PDF",
+                        "description": "Placeholder for a PDF, architecture diagram, pilot brief, testing notes, or service owner validation record.",
+                        "url": "",
+                        "action": "Not attached",
+                        "external": false
+                  }
+            ]
+      },
+      {
+            "name": "Syllabus Sprite",
+            "slug": "syllabus-sprite",
+            "short": "A fake academic support assistant that checks course syllabi for missing student support information and accessibility-friendly wording.",
+            "category": "Teaching and learning",
+            "stage": "Paused",
+            "owner": "Sophie Hart",
+            "contact": "sprite-demo@example.yorku.ca",
+            "problem": "Course syllabi can omit important support links, inconsistent expectations, or wording that creates confusion for students.",
+            "audience": [
+                  "Faculty",
+                  "Students",
+                  "Teaching support teams"
+            ],
+            "how": "An instructor uploads a syllabus draft. The assistant checks for common support information, unclear deadlines, accessibility considerations, and student-facing language. It returns suggested edits and a checklist for instructor review.",
+            "resources": [
+                  {
+                        "type": "Demo video",
+                        "title": "Syllabus Sprite walkthrough video",
+                        "description": "Sample demo video link showing how a walkthrough or recorded demo would appear in the catalogue.",
+                        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
+                        "action": "Watch demo",
+                        "external": true
+                  },
+                  {
+                        "type": "Supporting file",
+                        "title": "Architecture or notes PDF",
+                        "description": "Placeholder for a PDF, architecture diagram, pilot brief, testing notes, or service owner validation record.",
+                        "url": "",
+                        "action": "Not attached",
+                        "external": false
+                  }
+            ]
+      }
+];
+
+    const byId = id => document.getElementById(id);
+    const stageClass = stage => "stage-" + stage.toLowerCase().replaceAll(" ", "-").replaceAll("/", "-");
+
+    const cardsEl = byId("cards");
+    const emptyEl = byId("emptyState");
+    const searchInput = byId("searchInput");
+    const categoryFilter = byId("categoryFilter");
+    let activeStage = "";
+    const catalogueView = byId("catalogueView");
+    const detailView = byId("detailView");
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    const pipelineOrder = ["Concept", "Prototype", "Pilot", "Production", "Paused", "Retired"];
+
+    function uniqueValues(key) {
+      return [...new Set(tools.map(item => item[key]))].sort();
+    }
+
+    function populateFilters() {
+      uniqueValues("category").forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        categoryFilter.appendChild(option);
+      });
+    }
+
+    function renderCards() {
+      const term = searchInput.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+      const stage = activeStage;
+
+      const filtered = tools.filter(tool => {
+        const haystack = [
+          tool.name, tool.short, tool.category, tool.stage, tool.owner, tool.contact,
+          tool.problem, tool.audience.join(" "), tool.how,
+          tool.resources.map(resource => [resource.type, resource.title, resource.description].join(" ")).join(" ")
+        ].join(" ").toLowerCase();
+
+        return (!term || haystack.includes(term)) &&
+          (!category || tool.category === category) &&
+          (!stage || tool.stage === stage);
+      });
+
+      cardsEl.innerHTML = "";
+      filtered.forEach(tool => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <h3>${escapeHtml(tool.name)}</h3>
+            <p>${escapeHtml(tool.short)}</p>
+          </div>
+          <div class="badges">
+            <span class="badge ${stageClass(tool.stage)}">${escapeHtml(tool.stage)}</span>
+            <span class="badge">${escapeHtml(tool.category)}</span>
+          </div>
+          <div class="meta-list">
+            <div class="meta-row"><strong>Owner</strong><span>${escapeHtml(tool.owner)}</span></div>
+            <div class="meta-row"><strong>Contact</strong><span>${escapeHtml(tool.contact)}</span></div>
+            <div class="meta-row"><strong>Audience</strong><span>${escapeHtml(tool.audience.join(", "))}</span></div>
+          </div>
+          <a class="button secondary" href="#tool/${encodeURIComponent(tool.slug)}">Learn more</a>
+        `;
+        cardsEl.appendChild(card);
+      });
+
+      emptyEl.classList.toggle("active", filtered.length === 0);
+    }
+
+    function detailField(label, value, wide = false) {
+      return `
+        <div class="detail-field ${wide ? "wide" : ""}">
+          <h3>${escapeHtml(label)}</h3>
+          <p>${escapeHtml(value)}</p>
+        </div>
+      `;
+    }
+
+    function resourceButton(resource) {
+      if (!resource.url) {
+        return `<span class="button disabled" aria-disabled="true">${escapeHtml(resource.action || "Not attached")}</span>`;
+      }
+
+      const target = resource.external ? ` target="_blank" rel="noopener"` : "";
+      const download = resource.download ? ` download="${escapeHtml(resource.download)}"` : "";
+      return `<a class="button secondary" href="${escapeHtml(resource.url)}"${target}${download}>${escapeHtml(resource.action || "Open resource")}</a>`;
+    }
+
+    function renderResources(resources) {
+      const resourceCards = resources.map(resource => `
+        <article class="resource-card">
+          <span class="badge">${escapeHtml(resource.type)}</span>
+          <h3>${escapeHtml(resource.title)}</h3>
+          <p>${escapeHtml(resource.description)}</p>
+          ${resourceButton(resource)}
+        </article>
+      `).join("");
+
+      return `
+        <div class="resources-section">
+          <div class="resources-head">
+            <div>
+              <h2>Resources</h2>
+              <p>Use this area for demo videos, architecture documents, PDFs, pilot notes, testing evidence, decision records, or other supporting material.</p>
+            </div>
+          </div>
+          <div class="resource-grid">${resourceCards}</div>
+        </div>
+      `;
+    }
+
+    function showCatalogue() {
+      detailView.classList.remove("active");
+      catalogueView.classList.remove("hidden");
+      detailView.innerHTML = "";
+      document.title = "AI Inventory";
+    }
+
+    function showDetailBySlug(slug) {
+      const tool = tools.find(item => item.slug === slug);
+      if (!tool) {
+        window.location.hash = "catalogue";
+        return;
+      }
+
+      catalogueView.classList.add("hidden");
+      detailView.classList.add("active");
+
+      const audiences = tool.audience.map(a => `<span class="badge">${escapeHtml(a)}</span>`).join("");
+
+      detailView.innerHTML = `
+        <a class="button ghost" href="#catalogue">← Back to catalogue</a>
+        <div class="detail-hero">
+          <div class="detail-top">
+            <div>
+              <div class="eyebrow">AI inventory detail</div>
+              <h1>${escapeHtml(tool.name)}</h1>
+              <p class="lead">${escapeHtml(tool.short)}</p>
+            </div>
+            <div class="badges">
+              <span class="badge ${stageClass(tool.stage)}">${escapeHtml(tool.stage)}</span>
+              <span class="badge">${escapeHtml(tool.category)}</span>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            ${detailField("Prototype / tool name", tool.name)}
+            ${detailField("Category", tool.category)}
+            ${detailField("Pipeline stage", tool.stage)}
+            ${detailField("Owner", tool.owner)}
+            ${detailField("Contact email", tool.contact)}
+            <div class="detail-field wide">
+              <h3>Primary audience</h3>
+              <div class="audiences">${audiences}</div>
+            </div>
+            ${detailField("Short description", tool.short, true)}
+            ${detailField("Problem or opportunity", tool.problem, true)}
+            ${detailField("How it works", tool.how, true)}
+          </div>
+          ${renderResources(tool.resources || [])}
+        </div>
+      `;
+
+      document.title = `${tool.name} | AI Prototype Catalogue`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleRoute() {
+      const hash = window.location.hash || "#catalogue";
+
+      if (hash.startsWith("#tool/")) {
+        const slug = decodeURIComponent(hash.replace("#tool/", ""));
+        showDetailBySlug(slug);
+      } else {
+        showCatalogue();
+      }
+    }
+
+    searchInput.addEventListener("input", renderCards);
+    categoryFilter.addEventListener("change", renderCards);
+    document.querySelectorAll("[data-stage-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        activeStage = button.dataset.stageFilter || "";
+        document.querySelectorAll("[data-stage-filter]").forEach(item => {
+          item.classList.toggle("active", item.dataset.stageFilter === activeStage);
+        });
+        renderCards();
+      });
+    });
+    window.addEventListener("hashchange", handleRoute);
+
+    populateFilters();
+    renderCards();
+    handleRoute();
+  </script>
+</body>
+</html>
