@@ -485,6 +485,40 @@
       margin-top: auto;
     }
 
+
+
+    .form-embed {
+      margin-top: 36px;
+      padding: clamp(22px, 3vw, 34px);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 20px rgba(0,0,0,.04);
+      text-align: center;
+    }
+
+    .form-embed h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+      letter-spacing: -.035em;
+    }
+
+    .form-embed p {
+      margin: 0 auto 20px;
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .form-embed iframe {
+      width: 100%;
+      max-width: 760px;
+      height: 640px;
+      border: 0;
+      border-radius: 18px;
+      background: white;
+    }
+
     footer {
       border-top: 1px solid var(--line);
       padding: 28px 0 50px;
@@ -569,6 +603,22 @@
     </div>
 
     <section id="detailView" class="detail-view" aria-live="polite"></section>
+
+    <section id="submit" class="form-embed" aria-label="Submit an AI inventory item">
+      <h2>Submit an AI inventory item</h2>
+      <p>Use this form to submit a prototype, pilot, production tool, or idea for the AI Inventory.</p>
+      <iframe
+        src="https://forms.office.com/r/A0hNnV904x?embed=true"
+        title="Submit an AI inventory item"
+        frameborder="0"
+        marginwidth="0"
+        marginheight="0"
+        allowfullscreen
+        webkitallowfullscreen
+        mozallowfullscreen
+        msallowfullscreen>
+      </iframe>
+    </section>
   </main>
 
   <footer class="shell">
@@ -618,8 +668,8 @@
             "slug": "team2docs",
             "short": "A workflow that turns a Microsoft Teams meeting recording and transcript into a draft process document with timestamped steps and selected screenshots.",
             "category": "Documentation and knowledge creation",
-            "stage": "Prototype",
-            "owner": "Gautam Sharma",
+            "stage": "Pilot",
+            "owner": "Gautam Janardhanan",
             "contact": "Not provided",
             "problem": "Process documentation often depends on someone manually watching recordings, identifying each action, taking screenshots, and assembling a guide. This is slow, inconsistent, and easy to defer.",
             "audience": [
